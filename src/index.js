@@ -53,6 +53,10 @@ export default {
       return new Response("OK", { status: 200 });
     }
 
+    if (request.method === "GET" && url.pathname === "/setup") {
+      return new Response(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rozy Promo setup</title></head><body style="font:16px system-ui;max-width:520px;margin:40px auto;padding:16px"><h2>Rozy Promo — подключение Telegram</h2><p>Введи SETUP_KEY, который сохранил в секретах Cloudflare.</p><form id="f"><input id="k" type="password" placeholder="SETUP_KEY" required style="width:100%;padding:12px;box-sizing:border-box"><button style="margin-top:12px;padding:12px 18px">Подключить бота</button></form><pre id="out" style="white-space:pre-wrap"></pre><script>document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const out=document.getElementById('out');out.textContent='Подключаю...';try{const r=await fetch('/setup',{method:'POST',headers:{'X-Setup-Key':document.getElementById('k').value}});out.textContent=await r.text()}catch(err){out.textContent='Ошибка запроса: '+err}});</script></body></html>`, {headers:{"content-type":"text/html; charset=utf-8"}});
+    }
+
     if (request.method === "POST" && url.pathname === "/setup") {
       if (!env.SETUP_KEY || request.headers.get("X-Setup-Key") !== env.SETUP_KEY) {
         return new Response("Forbidden", { status: 403 });
